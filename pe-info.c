@@ -18,12 +18,48 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    int byte;
-    while ((byte = fgetc(file)) != EOF)
+    unsigned char buffer[16];
+    size_t bytes_read;
+
+    size_t offset = 0;
+    while ((bytes_read = fread(buffer, 1, 16, file)) != 0)
     {
-        printf("%02x ", byte);
+        printf("%08zx: ", offset);
+
+        for (size_t i = 0; i < 16; i++)
+        {
+            if (i < bytes_read)
+            {
+                printf("%02x", buffer[i]);
+            }
+            else
+            {
+                printf("  ");
+            }
+
+            if (i % 2 == 1 && i != 15)
+            {
+                printf(" ");
+            }
+        }
+        offset += bytes_read;
+
+        printf("  ");
+
+        for (size_t i = 0; i < bytes_read; i++)
+        {
+            if (buffer[i] >= 0x20 && buffer[i] <= 0x7e)
+            {
+                printf("%c", buffer[i]);
+            }
+            else
+            {
+                printf(".");
+            }
+        }
+
+        printf("\n");
     }
-    printf("\n");
 
     int status = EXIT_SUCCESS;
 
